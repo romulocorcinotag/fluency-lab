@@ -1,0 +1,998 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>FluencyLab — Estudo de Inglês</title>
+<meta name="description" content="Aprenda inglês com repetição espaçada, pronúncia nativa, shadowing e ditado." />
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#0f1220" />
+<link rel="icon" href="icon-192.png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="FluencyLab" />
+<style>
+:root{
+  --bg:#0f1220; --bg2:#171a2e; --card:#1d2138; --card2:#252a47;
+  --txt:#eef0ff; --muted:#9aa0c4; --line:#2c3157;
+  --acc:#6c5ce7; --acc2:#00cec9; --good:#26de81; --warn:#fdcb6e; --bad:#ff6b6b; --hard:#ff9f43;
+  --radius:18px; --shadow:0 10px 30px rgba(0,0,0,.35);
+}
+[data-theme="light"]{
+  --bg:#f3f4fb; --bg2:#ffffff; --card:#ffffff; --card2:#f0f1fa;
+  --txt:#1a1c2e; --muted:#5b6080; --line:#e3e5f2;
+  --shadow:0 8px 24px rgba(60,60,120,.12);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:radial-gradient(1200px 600px at 80% -10%,rgba(108,92,231,.18),transparent),
+             radial-gradient(900px 500px at -10% 110%,rgba(0,206,201,.12),transparent),var(--bg);
+  color:var(--txt); min-height:100vh; padding-bottom:90px;
+}
+.wrap{max-width:880px;margin:0 auto;padding:18px 16px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:.3px}
+.brand .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-size:18px}
+.iconbtn{background:var(--card);border:1px solid var(--line);color:var(--txt);width:40px;height:40px;border-radius:12px;font-size:18px;cursor:pointer;display:grid;place-items:center}
+.iconbtn:active{transform:scale(.94)}
+
+/* nav */
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:50;backdrop-filter:blur(8px)}
+nav.tabs button{background:none;border:none;color:var(--muted);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 8px;border-radius:12px;flex:1}
+nav.tabs button .ic{font-size:20px}
+nav.tabs button.active{color:var(--acc)}
+[data-theme="light"] nav.tabs button.active{color:var(--acc)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:560px){.g3{grid-template-columns:1fr 1fr}}
+h1{font-size:22px;margin:.2em 0}
+h2{font-size:17px;margin:.2em 0 .6em}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.tiny{font-size:11px}
+.center{text-align:center}
+.row{display:flex;align-items:center;gap:10px}
+.spread{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wrapflex{display:flex;flex-wrap:wrap;gap:8px}
+
+.btn{background:linear-gradient(135deg,var(--acc),#8b7dff);color:#fff;border:none;padding:12px 18px;border-radius:14px;font-weight:700;font-size:15px;cursor:pointer;transition:.12s}
+.btn:active{transform:scale(.97)}
+.btn.block{display:block;width:100%}
+.btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:11px}
+.btn:disabled{opacity:.45;cursor:default}
+
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;background:var(--card2);border:1px solid var(--line);color:var(--muted)}
+.pill.lv1{color:#26de81;border-color:rgba(38,222,129,.4)}
+.pill.lv2{color:#fdcb6e;border-color:rgba(253,203,110,.4)}
+.pill.lv3{color:#ff6b6b;border-color:rgba(255,107,107,.4)}
+
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.stat .num{font-size:26px;font-weight:800;line-height:1}
+.stat .lbl{font-size:11px;color:var(--muted);margin-top:6px;text-transform:uppercase;letter-spacing:.5px}
+
+/* progress bar */
+.bar{height:10px;background:var(--card2);border-radius:999px;overflow:hidden}
+.bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:999px;transition:width .4s}
+
+/* flashcard */
+.flash{min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:26px 18px;cursor:pointer;position:relative}
+.flash .en{font-size:30px;font-weight:800;line-height:1.2}
+.flash .ipa{color:var(--acc2);font-size:16px;font-family:"Segoe UI",sans-serif}
+.flash .pt{font-size:22px;color:var(--txt)}
+.flash .ex{font-size:15px;color:var(--muted);font-style:italic;max-width:520px}
+.flash .tip{font-size:13px;color:var(--warn);max-width:520px}
+.divider{width:60%;height:1px;background:var(--line);margin:6px 0}
+.hint{position:absolute;bottom:12px;font-size:12px;color:var(--muted)}
+
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.rate button{border:none;border-radius:13px;padding:12px 6px;font-weight:800;color:#0f1220;cursor:pointer;font-size:14px;display:flex;flex-direction:column;gap:2px;align-items:center}
+.rate .again{background:var(--bad)}
+.rate .hard{background:var(--hard)}
+.rate .good{background:var(--good)}
+.rate .easy{background:var(--acc2)}
+.rate small{font-weight:600;font-size:10px;opacity:.8}
+
+.speakbtn{width:54px;height:54px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--acc2),#48e0db);color:#06302f;font-size:24px;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,206,201,.4)}
+.speakbtn:active{transform:scale(.92)}
+.speakbtn.lg{width:68px;height:68px;font-size:30px}
+
+/* phrase list */
+.phrase{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid var(--line)}
+.phrase:last-child{border-bottom:none}
+.phrase .txts{flex:1;min-width:0}
+.phrase .en{font-weight:700}
+.phrase .pt{color:var(--muted);font-size:14px}
+.phrase .play{flex-shrink:0;width:40px;height:40px;border-radius:12px;border:none;background:var(--card2);color:var(--acc2);font-size:18px;cursor:pointer}
+.catbtn{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:4px}
+.catbtn .ic{font-size:26px}
+.catbtn .nm{font-weight:700;font-size:14px}
+.catbtn .ct{font-size:11px;color:var(--muted)}
+
+input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);padding:12px;border-radius:12px;font-size:15px;font-family:inherit}
+label.fld{display:block;margin-bottom:12px;font-size:13px;color:var(--muted);font-weight:600}
+label.fld input,label.fld select,label.fld textarea{margin-top:6px}
+
+.quizopt{padding:14px;border-radius:13px;border:1px solid var(--line);background:var(--card2);cursor:pointer;font-size:15px;font-weight:600;transition:.12s}
+.quizopt:active{transform:scale(.98)}
+.quizopt.correct{background:rgba(38,222,129,.2);border-color:var(--good);color:var(--good)}
+.quizopt.wrong{background:rgba(255,107,107,.2);border-color:var(--bad);color:var(--bad)}
+
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--line);padding:12px 18px;border-radius:14px;box-shadow:var(--shadow);z-index:100;font-weight:600;font-size:14px;opacity:0;transition:.3s;pointer-events:none}
+.toast.show{opacity:1}
+
+.hidden{display:none !important}
+.fadein{animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.range{display:flex;align-items:center;gap:10px}
+.range input[type=range]{flex:1}
+.badge{display:inline-flex;align-items:center;gap:5px;background:var(--card2);border:1px solid var(--line);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700}
+.streakfire{font-size:18px}
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty .big{font-size:48px;margin-bottom:10px}
+a.link{color:var(--acc2);text-decoration:none;font-weight:700}
+.method{display:flex;gap:12px;padding:12px;border-radius:13px;background:var(--card2);margin-bottom:10px}
+.method .mic{font-size:24px}
+.method b{display:block;margin-bottom:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span class="logo">🎓</span> FluencyLab</div>
+    <div class="row">
+      <div class="badge" id="streakBadge"><span class="streakfire">🔥</span> <span id="streakNum">0</span></div>
+      <button class="iconbtn" id="themeBtn" title="Tema">🌙</button>
+    </div>
+  </header>
+
+  <main id="view"></main>
+</div>
+
+<nav class="tabs">
+  <button data-tab="home" class="active"><span class="ic">🏠</span>Início</button>
+  <button data-tab="study"><span class="ic">🧠</span>Revisar</button>
+  <button data-tab="phrases"><span class="ic">📚</span>Frases</button>
+  <button data-tab="practice"><span class="ic">🎤</span>Praticar</button>
+  <button data-tab="stats"><span class="ic">📊</span>Progresso</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   FluencyLab — App de estudo de inglês
+   Métodos: Repetição Espaçada (SM-2), Active Recall, Shadowing,
+   Pronúncia (TTS), Ditado/Listening, Input compreensível.
+   Tudo offline. Progresso salvo no navegador (localStorage).
+============================================================ */
+
+/* ---------- 1. CONTEÚDO (frases, palavras, pronúncia) ---------- */
+// level: 1 iniciante, 2 intermediário, 3 avançado
+// cada item: id, en, pt, ipa, ex (exemplo), tip (dica), cat, level
+const DECKS = [
+ {key:"greetings", name:"Saudações & Apresentações", icon:"👋", items:[
+  {en:"Hi, nice to meet you!", pt:"Oi, prazer em conhecer você!", ipa:"haɪ naɪs tu miːt juː", ex:"Hi, nice to meet you! I'm Ana.", level:1},
+  {en:"How are you doing?", pt:"Como você está? / Como vai?", ipa:"haʊ ɑːr juː ˈduːɪŋ", level:1},
+  {en:"I'm doing great, thanks!", pt:"Estou muito bem, obrigado!", level:1},
+  {en:"What's your name?", pt:"Qual é o seu nome?", ipa:"wɒts jɔːr neɪm", level:1},
+  {en:"Where are you from?", pt:"De onde você é?", level:1},
+  {en:"I'm from Brazil.", pt:"Eu sou do Brasil.", level:1},
+  {en:"Long time no see!", pt:"Quanto tempo!", tip:"Expressão informal muito comum.", level:2},
+  {en:"It was great to see you.", pt:"Foi ótimo te ver.", level:2},
+  {en:"Take care!", pt:"Se cuida!", ipa:"teɪk keər", level:1},
+  {en:"See you around.", pt:"A gente se vê por aí.", level:2},
+  {en:"Let me introduce myself.", pt:"Deixe-me me apresentar.", level:2},
+  {en:"How have you been?", pt:"Como você tem passado?", tip:"Para quem você não vê há um tempo.", level:2},
+ ]},
+ {key:"smalltalk", name:"Conversa do dia a dia", icon:"💬", items:[
+  {en:"What do you do for a living?", pt:"O que você faz da vida? (trabalho)", level:2},
+  {en:"What are you up to?", pt:"O que você está aprontando? / fazendo?", tip:"Informal, super comum.", level:2},
+  {en:"That makes sense.", pt:"Isso faz sentido.", level:1},
+  {en:"I couldn't agree more.", pt:"Concordo plenamente.", level:3},
+  {en:"To be honest with you...", pt:"Para ser sincero com você...", level:2},
+  {en:"It depends.", pt:"Depende.", level:1},
+  {en:"By the way, ...", pt:"A propósito, ... / Aliás, ...", ipa:"baɪ ðə weɪ", level:1},
+  {en:"Never mind.", pt:"Deixa pra lá.", ipa:"ˈnevər maɪnd", level:1},
+  {en:"What do you mean?", pt:"O que você quer dizer?", level:1},
+  {en:"Could you say that again?", pt:"Você poderia repetir?", level:1},
+  {en:"I have no idea.", pt:"Eu não faço ideia.", level:1},
+  {en:"Sounds good to me.", pt:"Por mim, tudo bem.", level:1},
+  {en:"Let's keep in touch.", pt:"Vamos manter contato.", level:2},
+  {en:"It's up to you.", pt:"A decisão é sua. / Você que sabe.", level:2},
+  {en:"I'm just kidding.", pt:"Estou só brincando.", level:1},
+ ]},
+ {key:"restaurant", name:"Restaurante & Comida", icon:"🍽️", items:[
+  {en:"A table for two, please.", pt:"Uma mesa para dois, por favor.", level:1},
+  {en:"Could I see the menu?", pt:"Posso ver o cardápio?", level:1},
+  {en:"What do you recommend?", pt:"O que você recomenda?", level:1},
+  {en:"I'll have the chicken, please.", pt:"Eu vou querer o frango, por favor.", level:1},
+  {en:"Can I get the check, please?", pt:"Pode trazer a conta, por favor?", tip:"'check' (EUA) / 'bill' (UK).", level:1},
+  {en:"Is service included?", pt:"O serviço está incluído?", level:2},
+  {en:"I'm allergic to peanuts.", pt:"Eu sou alérgico a amendoim.", level:2},
+  {en:"Could we have some water?", pt:"Poderíamos tomar um pouco de água?", level:1},
+  {en:"This is delicious!", pt:"Isso está delicioso!", ipa:"ðɪs ɪz dɪˈlɪʃəs", level:1},
+  {en:"I'd like it to go, please.", pt:"Eu queria para viagem, por favor.", level:2},
+  {en:"Keep the change.", pt:"Pode ficar com o troco.", level:2},
+ ]},
+ {key:"travel", name:"Viagem & Aeroporto", icon:"✈️", items:[
+  {en:"Where is the boarding gate?", pt:"Onde fica o portão de embarque?", level:2},
+  {en:"I have a connecting flight.", pt:"Eu tenho um voo de conexão.", level:2},
+  {en:"Is this seat taken?", pt:"Este assento está ocupado?", level:1},
+  {en:"How do I get to downtown?", pt:"Como eu chego ao centro?", level:2},
+  {en:"I'd like to check in.", pt:"Eu gostaria de fazer o check-in.", level:1},
+  {en:"Could you call me a taxi?", pt:"Você poderia chamar um táxi para mim?", level:2},
+  {en:"My luggage is missing.", pt:"Minha bagagem sumiu.", level:2},
+  {en:"How much is a ticket to ...?", pt:"Quanto custa uma passagem para ...?", level:1},
+  {en:"What time does it leave?", pt:"Que horas parte/sai?", level:1},
+  {en:"I'm just passing through.", pt:"Estou só de passagem.", level:2},
+ ]},
+ {key:"work", name:"Trabalho & Reuniões", icon:"💼", items:[
+  {en:"Let's get started.", pt:"Vamos começar.", level:1},
+  {en:"Can everyone hear me?", pt:"Todos conseguem me ouvir?", level:1},
+  {en:"Let's circle back on that.", pt:"Vamos retomar isso depois.", tip:"Jargão corporativo comum.", level:3},
+  {en:"I'll get back to you.", pt:"Eu te retorno. / Te dou um retorno.", level:2},
+  {en:"Let's touch base next week.", pt:"Vamos nos alinhar na semana que vem.", level:3},
+  {en:"Could you walk me through it?", pt:"Você poderia me explicar passo a passo?", level:3},
+  {en:"That's out of scope.", pt:"Isso está fora do escopo.", level:3},
+  {en:"Let's keep it brief.", pt:"Vamos ser breves.", level:2},
+  {en:"I'm on it.", pt:"Já estou cuidando disso.", level:2},
+  {en:"Let me double-check.", pt:"Deixa eu conferir de novo.", level:2},
+  {en:"What are the next steps?", pt:"Quais são os próximos passos?", level:2},
+  {en:"Let's wrap up.", pt:"Vamos encerrar/finalizar.", level:2},
+ ]},
+ {key:"shopping", name:"Compras", icon:"🛍️", items:[
+  {en:"How much does it cost?", pt:"Quanto custa?", ipa:"haʊ mʌtʃ dʌz ɪt kɒst", level:1},
+  {en:"Do you have this in a larger size?", pt:"Você tem isso num tamanho maior?", level:2},
+  {en:"Can I try it on?", pt:"Posso experimentar?", level:1},
+  {en:"I'm just looking, thanks.", pt:"Só estou olhando, obrigado.", level:1},
+  {en:"Do you take credit cards?", pt:"Vocês aceitam cartão de crédito?", level:1},
+  {en:"Is it on sale?", pt:"Está em promoção?", level:1},
+  {en:"Can I get a refund?", pt:"Posso pedir reembolso?", level:2},
+  {en:"It's a bit too expensive.", pt:"Está um pouco caro demais.", level:1},
+  {en:"I'll take it.", pt:"Eu vou levar.", level:1},
+ ]},
+ {key:"emergency", name:"Emergências & Saúde", icon:"🚑", items:[
+  {en:"I need help!", pt:"Eu preciso de ajuda!", level:1},
+  {en:"Call an ambulance!", pt:"Chame uma ambulância!", level:1},
+  {en:"I don't feel well.", pt:"Não estou me sentindo bem.", level:1},
+  {en:"Where is the nearest hospital?", pt:"Onde fica o hospital mais próximo?", level:2},
+  {en:"I have a headache.", pt:"Estou com dor de cabeça.", level:1},
+  {en:"It hurts here.", pt:"Dói aqui.", level:1},
+  {en:"I lost my passport.", pt:"Eu perdi meu passaporte.", level:2},
+  {en:"Is there a pharmacy nearby?", pt:"Tem uma farmácia por perto?", level:2},
+  {en:"I'm not feeling myself today.", pt:"Não estou me sentindo bem hoje.", level:2},
+ ]},
+ {key:"directions", name:"Direções & Cidade", icon:"🧭", items:[
+  {en:"How do I get there?", pt:"Como eu chego lá?", level:1},
+  {en:"Is it far from here?", pt:"É longe daqui?", level:1},
+  {en:"Turn left at the corner.", pt:"Vire à esquerda na esquina.", level:1},
+  {en:"Go straight ahead.", pt:"Siga em frente.", ipa:"ɡoʊ streɪt əˈhed", level:1},
+  {en:"It's just around the corner.", pt:"Fica logo ali na esquina.", level:2},
+  {en:"Could you show me on the map?", pt:"Você poderia me mostrar no mapa?", level:2},
+  {en:"I think I'm lost.", pt:"Acho que estou perdido.", level:1},
+  {en:"It's a five-minute walk.", pt:"É uns cinco minutos a pé.", level:2},
+ ]},
+ {key:"feelings", name:"Sentimentos & Opiniões", icon:"❤️", items:[
+  {en:"I'm thrilled about it.", pt:"Estou empolgadíssimo com isso.", level:3},
+  {en:"I'm a bit nervous.", pt:"Estou um pouco nervoso.", level:1},
+  {en:"That's frustrating.", pt:"Isso é frustrante.", level:2},
+  {en:"I'm so proud of you.", pt:"Estou tão orgulhoso de você.", level:1},
+  {en:"I feel like having pizza.", pt:"Estou a fim de pizza.", tip:"'feel like + -ing' = estar a fim de.", level:2},
+  {en:"It drives me crazy.", pt:"Isso me deixa louco.", level:2},
+  {en:"I can't wait!", pt:"Mal posso esperar!", level:1},
+  {en:"I'm over the moon.", pt:"Estou nas nuvens / radiante.", tip:"Idiomático = muito feliz.", level:3},
+  {en:"That's a relief.", pt:"Que alívio.", level:2},
+ ]},
+ {key:"idioms", name:"Expressões idiomáticas", icon:"🎭", items:[
+  {en:"It's a piece of cake.", pt:"É moleza / muito fácil.", tip:"Idiom: tarefa muito fácil.", level:2},
+  {en:"Break a leg!", pt:"Boa sorte! (antes de uma apresentação)", tip:"Nunca traduza ao pé da letra!", level:2},
+  {en:"It's not my cup of tea.", pt:"Não é muito a minha praia.", level:3},
+  {en:"Hit the nail on the head.", pt:"Acertar em cheio.", level:3},
+  {en:"Once in a blue moon.", pt:"Uma vez na vida, outra na morte (raramente).", level:3},
+  {en:"Bite the bullet.", pt:"Encarar algo difícil / engolir o sapo.", level:3},
+  {en:"Cost an arm and a leg.", pt:"Custar os olhos da cara.", level:3},
+  {en:"It rings a bell.", pt:"Isso me soa familiar.", level:3},
+  {en:"Let's call it a day.", pt:"Vamos parar por hoje.", level:2},
+  {en:"Speak of the devil!", pt:"Falando no diabo! (quando a pessoa aparece)", level:3},
+ ]},
+ {key:"phrasal", name:"Phrasal Verbs essenciais", icon:"🔗", items:[
+  {en:"give up", pt:"desistir", ex:"Don't give up on your dreams.", level:2},
+  {en:"figure out", pt:"descobrir / entender (resolver)", ex:"I can't figure out this problem.", level:2},
+  {en:"look forward to", pt:"ansiar por / aguardar com expectativa", ex:"I look forward to your reply.", level:2},
+  {en:"come up with", pt:"bolar / inventar (uma ideia)", ex:"She came up with a great idea.", level:3},
+  {en:"run out of", pt:"ficar sem (acabar)", ex:"We ran out of milk.", level:2},
+  {en:"put off", pt:"adiar / procrastinar", ex:"Don't put off until tomorrow.", level:2},
+  {en:"get along with", pt:"se dar bem com (alguém)", ex:"I get along with my coworkers.", level:2},
+  {en:"bring up", pt:"mencionar / trazer à tona", ex:"He brought up a good point.", level:3},
+  {en:"work out", pt:"dar certo / malhar", ex:"It all worked out in the end.", level:2},
+  {en:"look up", pt:"pesquisar / procurar (informação)", ex:"Look up the word in a dictionary.", level:2},
+  {en:"turn down", pt:"recusar / abaixar (volume)", ex:"She turned down the offer.", level:2},
+  {en:"show up", pt:"aparecer / comparecer", ex:"He didn't show up to the meeting.", level:2},
+ ]},
+ {key:"vocab", name:"Vocabulário essencial", icon:"⭐", items:[
+  {en:"although", pt:"embora / apesar de", ipa:"ɔːlˈðoʊ", ex:"Although it was raining, we went out.", level:2},
+  {en:"however", pt:"no entanto / porém", ipa:"haʊˈevər", level:2},
+  {en:"actually", pt:"na verdade", ipa:"ˈæktʃuəli", tip:"NÃO significa 'atualmente'!", level:1},
+  {en:"currently", pt:"atualmente", ipa:"ˈkɜːrəntli", level:2},
+  {en:"meanwhile", pt:"enquanto isso", level:2},
+  {en:"therefore", pt:"portanto", ipa:"ˈðerfɔːr", level:2},
+  {en:"besides", pt:"além disso", level:2},
+  {en:"regardless", pt:"independentemente", level:3},
+  {en:"awkward", pt:"constrangedor / estranho", ipa:"ˈɔːkwərd", level:2},
+  {en:"reliable", pt:"confiável", ipa:"rɪˈlaɪəbl", level:2},
+  {en:"overwhelming", pt:"avassalador / muito intenso", level:3},
+  {en:"straightforward", pt:"simples / direto", level:2},
+  {en:"insight", pt:"percepção / entendimento profundo", level:3},
+  {en:"willing", pt:"disposto (a fazer algo)", ex:"Are you willing to help?", level:2},
+  {en:"to afford", pt:"poder pagar / ter condições de", ex:"I can't afford a new car.", level:2},
+ ]},
+ {key:"timeweather", name:"Tempo, datas & clima", icon:"⏰", items:[
+  {en:"What time is it?", pt:"Que horas são?", level:1},
+  {en:"It's half past three.", pt:"São três e meia.", level:2},
+  {en:"What's the date today?", pt:"Que dia é hoje?", level:1},
+  {en:"It's raining cats and dogs.", pt:"Está chovendo muito (canivete).", tip:"Idiom!", level:3},
+  {en:"It's freezing outside.", pt:"Está congelando lá fora.", level:1},
+  {en:"The weather is lovely today.", pt:"O tempo está ótimo hoje.", level:1},
+  {en:"I'm running late.", pt:"Estou atrasado.", level:1},
+  {en:"See you the day after tomorrow.", pt:"Até depois de amanhã.", level:2},
+  {en:"Let's meet at noon.", pt:"Vamos nos encontrar ao meio-dia.", level:1},
+ ]},
+];
+
+// monta lista única com ids estáveis
+const ALL = [];
+DECKS.forEach(d=>d.items.forEach((it,i)=>{
+  ALL.push(Object.assign({}, it, {id:d.key+"-"+i, cat:d.key, catName:d.name, icon:d.icon}));
+}));
+const byId = Object.fromEntries(ALL.map(c=>[c.id,c]));
+
+/* ---------- 2. ESTADO / PERSISTÊNCIA ---------- */
+const DAY = 86400000;
+const LS = "fluencylab_v1";
+const defaultState = {
+  srs:{},            // id -> {ease,interval,reps,due,lapses,last}
+  newPerDay:12,
+  history:{},        // "YYYY-MM-DD" -> {reviews, correct}
+  streak:0, lastStudy:null, bestStreak:0,
+  introducedToday:{}, // "YYYY-MM-DD" -> count
+  theme:"dark", rate:0.9, voiceURI:null,
+  totalReviews:0, totalCorrect:0,
+};
+let S = load();
+function load(){
+  try{ const r = JSON.parse(localStorage.getItem(LS)); return Object.assign({}, defaultState, r||{}); }
+  catch(e){ return Object.assign({}, defaultState); }
+}
+function save(){ localStorage.setItem(LS, JSON.stringify(S)); }
+function todayKey(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+
+/* ---------- 3. MOTOR DE REPETIÇÃO ESPAÇADA (SM-2) ---------- */
+function srsOf(id){ return S.srs[id]; }
+function isDue(id){ const r=S.srs[id]; return r && r.due<=Date.now(); }
+function dueCards(){ return ALL.filter(c=>isDue(c.id)); }
+function newCards(){ return ALL.filter(c=>!S.srs[c.id]); }
+function introducedTodayCount(){ return S.introducedToday[todayKey()]||0; }
+function newAllowedToday(){ return Math.max(0, S.newPerDay - introducedTodayCount()); }
+
+// Constrói a fila do dia: vencidas + novas (limitadas)
+function buildQueue(){
+  const due = dueCards();
+  const news = newCards().slice(0, newAllowedToday());
+  // intercala um pouco para variar
+  const q = [];
+  let i=0,j=0;
+  while(i<due.length || j<news.length){
+    if(i<due.length){ q.push({c:due[i++], isNew:false}); }
+    if(j<news.length && (i%3===0 || i>=due.length)){ q.push({c:news[j++], isNew:true}); }
+  }
+  return q;
+}
+
+// quality: 0 Again, 3 Hard, 4 Good, 5 Easy
+function review(id, quality){
+  let r = S.srs[id];
+  const k = todayKey();
+  if(!r){
+    r = {ease:2.5, interval:0, reps:0, due:Date.now(), lapses:0, last:null};
+    S.introducedToday[k] = (S.introducedToday[k]||0)+1;
+  }
+  const good = quality>=3;
+  if(!good){
+    r.reps = 0; r.interval = 0; r.lapses++;
+    r.due = Date.now() + 60*1000; // reaparece em ~1 min (na sessão)
+  } else {
+    if(r.reps===0) r.interval = 1;
+    else if(r.reps===1) r.interval = 6;
+    else r.interval = Math.round(r.interval * r.ease);
+    if(quality===5) r.interval = Math.round(r.interval*1.3); // easy bonus
+    if(quality===3) r.interval = Math.max(1, Math.round(r.interval*0.7)); // hard penalty
+    r.reps++;
+    r.due = Date.now() + r.interval*DAY;
+  }
+  // ajuste de facilidade
+  r.ease = Math.max(1.3, r.ease + (0.1 - (5-quality)*(0.08+(5-quality)*0.02)));
+  r.last = Date.now();
+  S.srs[id] = r;
+
+  // estatísticas
+  S.totalReviews++; if(good) S.totalCorrect++;
+  const h = S.history[k] || {reviews:0, correct:0};
+  h.reviews++; if(good) h.correct++;
+  S.history[k] = h;
+  updateStreak();
+  save();
+}
+function intervalLabel(id, quality){
+  // preview do próximo intervalo (sem alterar estado)
+  let r = S.srs[id] ? Object.assign({}, S.srs[id]) : {ease:2.5,interval:0,reps:0};
+  if(quality<3) return "1 min";
+  let iv;
+  if(r.reps===0) iv=1; else if(r.reps===1) iv=6; else iv=Math.round(r.interval*r.ease);
+  if(quality===5) iv=Math.round(iv*1.3);
+  if(quality===3) iv=Math.max(1,Math.round(iv*0.7));
+  if(iv<1) return "1 dia";
+  if(iv<30) return iv+(iv===1?" dia":" dias");
+  if(iv<365) return Math.round(iv/30)+" m";
+  return (iv/365).toFixed(1)+" anos";
+}
+function updateStreak(){
+  const k = todayKey();
+  if(S.lastStudy===k) return;
+  const y = new Date(Date.now()-DAY);
+  const yk = y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
+  if(S.lastStudy===yk) S.streak++;
+  else S.streak = 1;
+  S.lastStudy = k;
+  if(S.streak>S.bestStreak) S.bestStreak=S.streak;
+}
+function checkStreakValidity(){
+  // se passou mais de 1 dia sem estudar, zera streak na exibição
+  if(!S.lastStudy) return 0;
+  const k=todayKey();
+  const y=new Date(Date.now()-DAY);
+  const yk=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
+  if(S.lastStudy===k||S.lastStudy===yk) return S.streak;
+  return 0;
+}
+
+/* ---------- 4. PRONÚNCIA (Text-to-Speech) ---------- */
+let voices=[];
+function loadVoices(){
+  voices = speechSynthesis.getVoices().filter(v=>/en[-_]/i.test(v.lang));
+  if(voices.length && !S.voiceURI){
+    const us = voices.find(v=>/en[-_]US/i.test(v.lang)) || voices[0];
+    S.voiceURI = us.voiceURI;
+  }
+}
+if('speechSynthesis' in window){
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+function speak(text, rate){
+  if(!('speechSynthesis' in window)){ toast("Seu navegador não suporta áudio 😕"); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  const v = voices.find(x=>x.voiceURI===S.voiceURI);
+  if(v){ u.voice=v; u.lang=v.lang; }
+  u.rate = rate || S.rate || 0.9;
+  speechSynthesis.speak(u);
+}
+
+/* ---------- 5. UI HELPERS ---------- */
+const view = document.getElementById("view");
+let currentTab = "home";
+function toast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("show"),1800);
+}
+function lvPill(l){ const n=l===1?"Básico":l===2?"Médio":"Avançado"; return `<span class="pill lv${l}">${n}</span>`; }
+function esc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+function setTab(tab){
+  currentTab=tab;
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("active", b.dataset.tab===tab));
+  render();
+}
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+document.getElementById("themeBtn").onclick=()=>{
+  S.theme = S.theme==="dark"?"light":"dark"; applyTheme(); save();
+};
+function applyTheme(){
+  document.documentElement.setAttribute("data-theme", S.theme);
+  document.getElementById("themeBtn").textContent = S.theme==="dark"?"🌙":"☀️";
+}
+
+function refreshTopbar(){
+  const st = checkStreakValidity();
+  document.getElementById("streakNum").textContent = st;
+}
+
+/* ---------- 6. VIEWS ---------- */
+function render(){
+  refreshTopbar();
+  if(currentTab==="home") renderHome();
+  else if(currentTab==="study") renderStudy();
+  else if(currentTab==="phrases") renderPhrases();
+  else if(currentTab==="practice") renderPractice();
+  else if(currentTab==="stats") renderStats();
+  view.classList.remove("fadein"); void view.offsetWidth; view.classList.add("fadein");
+}
+
+/* ---- HOME ---- */
+function renderHome(){
+  const due = dueCards().length;
+  const news = newAllowedToday();
+  const learned = Object.values(S.srs).filter(r=>r.reps>=1).length;
+  const mature = Object.values(S.srs).filter(r=>r.interval>=21).length;
+  const h = S.history[todayKey()]||{reviews:0,correct:0};
+  const goal = S.newPerDay + 10;
+  const todayDone = h.reviews;
+  const pct = Math.min(100, Math.round(todayDone/goal*100));
+  view.innerHTML = `
+  <div class="card" style="background:linear-gradient(135deg,rgba(108,92,231,.25),rgba(0,206,201,.15));margin-bottom:14px">
+    <div class="spread">
+      <div>
+        <div class="muted small">Bom estudo! 🚀</div>
+        <h1 style="margin:.1em 0">Pronto para hoje?</h1>
+      </div>
+      <div class="badge"><span class="streakfire">🔥</span> ${checkStreakValidity()} dias</div>
+    </div>
+    <div class="small muted" style="margin:10px 0 6px">Meta diária: ${todayDone}/${goal} revisões</div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div class="grid g2" style="margin-top:14px">
+      <button class="btn block" onclick="setTab('study')">🧠 Revisar agora (${due+Math.min(news,5)})</button>
+      <button class="btn ghost block" onclick="setTab('practice')">🎤 Praticar</button>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-bottom:14px">
+    <div class="stat"><div class="num">${due}</div><div class="lbl">A revisar</div></div>
+    <div class="stat"><div class="num">${news}</div><div class="lbl">Novas hoje</div></div>
+    <div class="stat"><div class="num">${learned}</div><div class="lbl">Aprendidas</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="spread"><h2>📚 Explorar frases</h2><a class="link" onclick="setTab('phrases')">Ver tudo →</a></div>
+    <div class="grid g2">
+      ${DECKS.slice(0,4).map(d=>`<button class="catbtn" onclick="openDeck('${d.key}')">
+        <span class="ic">${d.icon}</span><span class="nm">${d.name}</span>
+        <span class="ct">${d.items.length} itens</span></button>`).join("")}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🧪 Os métodos por trás do app</h2>
+    <div class="method"><span class="mic">🧠</span><div><b>Repetição Espaçada (SM-2)</b><span class="small muted">Cada item reaparece pouco antes de você esquecer. É o método que garante memória de longo prazo (o mesmo do Anki).</span></div></div>
+    <div class="method"><span class="mic">🎯</span><div><b>Active Recall</b><span class="small muted">Você se esforça para lembrar antes de ver a resposta — o esforço é o que fixa.</span></div></div>
+    <div class="method"><span class="mic">🗣️</span><div><b>Shadowing & Pronúncia</b><span class="small muted">Ouça a voz nativa e repita imitando o ritmo e o som. Modo "Praticar".</span></div></div>
+    <div class="method"><span class="mic">✍️</span><div><b>Ditado / Listening</b><span class="small muted">Ouça e escreva o que entendeu — treina ouvido e ortografia juntos.</span></div></div>
+  </div>`;
+}
+window.openDeck=(k)=>{ phrasesState.deck=k; setTab('phrases'); };
+
+/* ---- STUDY (SRS) ---- */
+let session = null;
+function renderStudy(){
+  if(!session){
+    const q = buildQueue();
+    if(q.length===0){
+      view.innerHTML = `<div class="card empty"><div class="big">🎉</div>
+        <h2>Tudo em dia!</h2>
+        <p class="muted">Você não tem cards para revisar agora. Volte mais tarde ou estude conteúdo novo.</p>
+        <div class="wrapflex center" style="justify-content:center;margin-top:10px">
+          <button class="btn" onclick="forceNew()">Aprender mais 5 novas</button>
+          <button class="btn ghost" onclick="setTab('phrases')">Explorar frases</button>
+        </div></div>`;
+      return;
+    }
+    session = {queue:q, idx:0, revealed:false, done:0, total:q.length};
+  }
+  const cur = session.queue[session.idx];
+  if(!cur){ // acabou
+    const acc = session.done? Math.round(session._correct/session.done*100):0;
+    view.innerHTML = `<div class="card empty"><div class="big">✅</div>
+      <h2>Sessão concluída!</h2>
+      <p class="muted">${session.done} cards revisados nesta sessão.</p>
+      <button class="btn" onclick="session=null;render()">Continuar</button></div>`;
+    session=null; return;
+  }
+  const c = cur.c;
+  const remaining = session.queue.length - session.idx;
+  view.innerHTML = `
+  <div class="spread" style="margin-bottom:10px">
+    <span class="pill">${cur.isNew?"🆕 Nova":"🔁 Revisão"}</span>
+    <span class="small muted">${c.icon} ${esc(c.catName)} · faltam ${remaining}</span>
+  </div>
+  <div class="card flash" id="flash">
+    <div class="en">${esc(c.en)}</div>
+    ${c.ipa?`<div class="ipa">/${esc(c.ipa)}/</div>`:""}
+    <button class="speakbtn lg" onclick="event.stopPropagation();speak('${escJs(c.en)}')">🔊</button>
+    <div id="back" class="hidden">
+      <div class="divider"></div>
+      <div class="pt">${esc(c.pt)}</div>
+      ${c.ex?`<div class="ex">“${esc(c.ex)}”</div>`:""}
+      ${c.tip?`<div class="tip">💡 ${esc(c.tip)}</div>`:""}
+    </div>
+    <div class="hint" id="hint">Tente lembrar o significado, depois toque para revelar 👆</div>
+  </div>
+  <div id="rateBox"></div>`;
+
+  const flash = document.getElementById("flash");
+  flash.onclick = ()=>{ if(!session.revealed) reveal(c); };
+}
+function escJs(s){ return (s||"").replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/\n/g," "); }
+function reveal(c){
+  session.revealed=true;
+  document.getElementById("back").classList.remove("hidden");
+  document.getElementById("hint").classList.add("hidden");
+  if(c.ex) speak(c.en); // reforço auditivo ao revelar
+  const box = document.getElementById("rateBox");
+  box.innerHTML = `<div class="rate">
+    <button class="again" onclick="rate(0)">De novo<small>${intervalLabel(c.id,0)}</small></button>
+    <button class="hard" onclick="rate(3)">Difícil<small>${intervalLabel(c.id,3)}</small></button>
+    <button class="good" onclick="rate(4)">Bom<small>${intervalLabel(c.id,4)}</small></button>
+    <button class="easy" onclick="rate(5)">Fácil<small>${intervalLabel(c.id,5)}</small></button>
+  </div>`;
+}
+window.rate=(q)=>{
+  const cur = session.queue[session.idx];
+  review(cur.c.id, q);
+  session.done++; session._correct=(session._correct||0)+(q>=3?1:0);
+  // se "de novo", recoloca no fim da fila
+  if(q<3){ session.queue.push({c:cur.c, isNew:false}); }
+  session.idx++; session.revealed=false;
+  refreshTopbar();
+  renderStudy();
+};
+window.forceNew=()=>{ S.newPerDay+=5; save(); session=null; render(); };
+
+/* ---- PHRASES (biblioteca) ---- */
+let phrasesState = {deck:null, q:"", level:0};
+function renderPhrases(){
+  if(!phrasesState.deck){
+    view.innerHTML = `
+      <h1>📚 Biblioteca de frases</h1>
+      <p class="muted small">Toque numa categoria. Use 🔊 para ouvir e ➕ para adicionar ao estudo (repetição espaçada).</p>
+      <div class="grid g2" style="margin-top:12px">
+        ${DECKS.map(d=>{
+          const inStudy = d.items.filter((_,i)=>S.srs[d.key+"-"+i]).length;
+          return `<button class="catbtn" onclick="phrasesState.deck='${d.key}';render()">
+            <span class="ic">${d.icon}</span><span class="nm">${d.name}</span>
+            <span class="ct">${d.items.length} itens · ${inStudy} no estudo</span></button>`;
+        }).join("")}
+      </div>`;
+    return;
+  }
+  const d = DECKS.find(x=>x.key===phrasesState.deck);
+  let items = d.items.map((it,i)=>Object.assign({},it,{id:d.key+"-"+i}));
+  if(phrasesState.level) items=items.filter(x=>x.level===phrasesState.level);
+  if(phrasesState.q){ const qq=phrasesState.q.toLowerCase(); items=items.filter(x=>(x.en+x.pt).toLowerCase().includes(qq)); }
+  view.innerHTML = `
+    <div class="spread" style="margin-bottom:10px">
+      <button class="btn ghost sm" onclick="phrasesState.deck=null;render()">← Categorias</button>
+      <button class="btn sm" onclick="addDeckToStudy('${d.key}')">➕ Estudar todas</button>
+    </div>
+    <h1 style="margin:.1em 0">${d.icon} ${d.name}</h1>
+    <div class="row" style="margin:10px 0">
+      <input placeholder="🔍 Buscar..." value="${esc(phrasesState.q)}" oninput="phrasesState.q=this.value;render()" />
+      <select style="max-width:130px" onchange="phrasesState.level=+this.value;render()">
+        <option value="0">Todos</option>
+        <option value="1" ${phrasesState.level===1?"selected":""}>Básico</option>
+        <option value="2" ${phrasesState.level===2?"selected":""}>Médio</option>
+        <option value="3" ${phrasesState.level===3?"selected":""}>Avançado</option>
+      </select>
+    </div>
+    <div class="card" style="padding:6px 14px">
+      ${items.length?items.map(it=>{
+        const inS = !!S.srs[it.id];
+        return `<div class="phrase">
+          <button class="play" onclick="speak('${escJs(it.en)}')">🔊</button>
+          <div class="txts">
+            <div class="en">${esc(it.en)} ${lvPill(it.level)}</div>
+            <div class="pt">${esc(it.pt)}${it.ipa?` · /${esc(it.ipa)}/`:""}</div>
+            ${it.ex?`<div class="pt" style="font-style:italic">“${esc(it.ex)}”</div>`:""}
+          </div>
+          <button class="play" title="${inS?'Já está no estudo':'Adicionar ao estudo'}" onclick="toggleStudy('${it.id}',this)" style="color:${inS?'var(--good)':'var(--acc)'}">${inS?'✓':'➕'}</button>
+        </div>`;
+      }).join(""):'<div class="empty">Nada encontrado.</div>'}
+    </div>`;
+}
+window.toggleStudy=(id,btn)=>{
+  if(S.srs[id]){ delete S.srs[id]; toast("Removido do estudo"); }
+  else { S.srs[id]={ease:2.5,interval:0,reps:0,due:Date.now(),lapses:0,last:null};
+    const k=todayKey(); S.introducedToday[k]=(S.introducedToday[k]||0)+1; toast("Adicionado ao estudo ✓"); }
+  save(); render();
+};
+window.addDeckToStudy=(key)=>{
+  const d=DECKS.find(x=>x.key===key); let n=0;
+  d.items.forEach((_,i)=>{ const id=key+"-"+i; if(!S.srs[id]){ S.srs[id]={ease:2.5,interval:0,reps:0,due:Date.now(),lapses:0,last:null}; n++; } });
+  save(); toast(n+" frases adicionadas ao estudo ✓"); render();
+};
+
+/* ---- PRACTICE (hub: shadowing, quiz, ditado) ---- */
+let practiceMode=null;
+function renderPractice(){
+  if(practiceMode==="shadow") return renderShadow();
+  if(practiceMode==="quiz") return renderQuiz();
+  if(practiceMode==="dictation") return renderDictation();
+  view.innerHTML = `
+    <h1>🎤 Praticar</h1>
+    <p class="muted small">Escolha um modo de treino. Todos usam suas frases.</p>
+    <div class="grid" style="margin-top:12px">
+      <button class="catbtn" onclick="practiceMode='shadow';render()">
+        <span class="ic">🗣️</span><span class="nm">Shadowing & Pronúncia</span>
+        <span class="ct">Ouça a voz nativa e repita imitando. Controle a velocidade.</span></button>
+      <button class="catbtn" onclick="practiceMode='quiz';render()">
+        <span class="ic">❓</span><span class="nm">Quiz (múltipla escolha)</span>
+        <span class="ct">EN → PT e PT → EN. Reforça reconhecimento rápido.</span></button>
+      <button class="catbtn" onclick="practiceMode='dictation';render()">
+        <span class="ic">✍️</span><span class="nm">Ditado / Listening</span>
+        <span class="ct">Ouça e digite o que entendeu. Treina ouvido + escrita.</span></button>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>🔧 Configurações de áudio</h2>
+      <label class="fld">Velocidade da fala: <b id="rateVal">${S.rate.toFixed(2)}x</b>
+        <div class="range"><span>🐢</span><input type="range" min="0.5" max="1.2" step="0.05" value="${S.rate}" oninput="S.rate=+this.value;document.getElementById('rateVal').textContent=this.value+'x';save()"><span>🐇</span></div>
+      </label>
+      <label class="fld">Voz
+        <select id="voiceSel" onchange="S.voiceURI=this.value;save();speak('Hello! This is my voice.')"></select>
+      </label>
+      <button class="btn ghost sm" onclick="speak('Hello, this is a pronunciation test.')">🔊 Testar voz</button>
+    </div>`;
+  // popular vozes
+  const sel=document.getElementById("voiceSel");
+  if(sel){
+    if(!voices.length) loadVoices();
+    sel.innerHTML = voices.length? voices.map(v=>`<option value="${v.voiceURI}" ${v.voiceURI===S.voiceURI?"selected":""}>${v.name} (${v.lang})</option>`).join("")
+      : '<option>Nenhuma voz em inglês encontrada</option>';
+  }
+}
+window.backPractice=()=>{ practiceMode=null; render(); };
+
+function studyPool(){
+  // frases que estão no estudo; se vazio, usa todas
+  const inS = ALL.filter(c=>S.srs[c.id]);
+  return inS.length>=4? inS : ALL;
+}
+
+/* SHADOWING */
+let shadowIdx=0, shadowPool=[];
+function renderShadow(){
+  if(!shadowPool.length){ shadowPool = shuffle(studyPool().slice()); shadowIdx=0; }
+  const c = shadowPool[shadowIdx%shadowPool.length];
+  view.innerHTML = `
+    <button class="btn ghost sm" onclick="backPractice()">← Voltar</button>
+    <h1>🗣️ Shadowing</h1>
+    <p class="muted small">1) Ouça → 2) Repita em voz alta imitando → 3) Ouça devagar para conferir.</p>
+    <div class="card flash">
+      <div class="en">${esc(c.en)}</div>
+      ${c.ipa?`<div class="ipa">/${esc(c.ipa)}/</div>`:""}
+      <div class="pt">${esc(c.pt)}</div>
+      <div class="wrapflex" style="justify-content:center;margin-top:10px">
+        <button class="speakbtn" title="Normal" onclick="speak('${escJs(c.en)}')">🔊</button>
+        <button class="speakbtn" style="background:linear-gradient(135deg,var(--warn),#ffd479)" title="Devagar" onclick="speak('${escJs(c.en)}',0.6)">🐢</button>
+      </div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <button class="btn ghost" onclick="shadowIdx--;if(shadowIdx<0)shadowIdx=shadowPool.length-1;render()">← Anterior</button>
+      <button class="btn" onclick="shadowIdx++;render()">Próxima →</button>
+    </div>
+    <p class="center small muted" style="margin-top:10px">${(shadowIdx%shadowPool.length)+1} / ${shadowPool.length}</p>`;
+  setTimeout(()=>speak(c.en),150);
+}
+
+/* QUIZ */
+let quiz=null;
+function renderQuiz(){
+  const pool = studyPool();
+  if(pool.length<4){ view.innerHTML=`<button class="btn ghost sm" onclick="backPractice()">← Voltar</button><div class="empty"><div class="big">📭</div><p>Adicione pelo menos 4 frases ao estudo primeiro.</p></div>`; return; }
+  if(!quiz || quiz.answered && quiz.next){ quiz = newQuizQ(pool); }
+  const q=quiz;
+  view.innerHTML = `
+    <button class="btn ghost sm" onclick="backPractice();quiz=null">← Voltar</button>
+    <div class="spread" style="margin:8px 0"><h1 style="margin:0">❓ Quiz</h1><span class="badge">Acertos: ${q.score||0}/${q.round||0}</span></div>
+    <div class="card">
+      <div class="small muted">${q.dir==="en2pt"?"O que significa em português?":"Como se diz em inglês?"}</div>
+      <div class="row" style="margin:10px 0">
+        <div style="font-size:24px;font-weight:800;flex:1">${esc(q.dir==="en2pt"?q.card.en:q.card.pt)}</div>
+        ${q.dir==="en2pt"?`<button class="speakbtn" onclick="speak('${escJs(q.card.en)}')">🔊</button>`:""}
+      </div>
+      <div class="grid" id="opts">
+        ${q.options.map((o,i)=>`<button class="quizopt" data-i="${i}" onclick="answerQuiz(${i})">${esc(q.dir==="en2pt"?o.pt:o.en)}</button>`).join("")}
+      </div>
+    </div>`;
+}
+function newQuizQ(pool){
+  const dir = Math.random()<0.5?"en2pt":"pt2en";
+  const card = pool[Math.floor(Math.random()*pool.length)];
+  const opts=[card];
+  const others=shuffle(pool.filter(c=>c.id!==card.id)).slice(0,3);
+  const options=shuffle(opts.concat(others));
+  return {card, dir, options, correctId:card.id, answered:false,
+          score:(quiz&&quiz.score)||0, round:(quiz&&quiz.round)||0};
+}
+window.answerQuiz=(i)=>{
+  if(quiz.answered) return;
+  quiz.answered=true; quiz.round++;
+  const chosen=quiz.options[i];
+  const correct = chosen.id===quiz.correctId;
+  if(correct) quiz.score++;
+  const btns=document.querySelectorAll("#opts .quizopt");
+  btns.forEach((b,bi)=>{
+    const o=quiz.options[bi];
+    if(o.id===quiz.correctId) b.classList.add("correct");
+    else if(bi===i) b.classList.add("wrong");
+    b.onclick=null;
+  });
+  if(quiz.dir==="pt2en") speak(quiz.card.en);
+  // também conta como revisão leve no SRS, se o card estiver no estudo
+  if(S.srs[quiz.card.id]) review(quiz.card.id, correct?4:0);
+  refreshTopbar();
+  setTimeout(()=>{ quiz.next=true; renderQuiz(); }, correct?700:1500);
+};
+
+/* DICTATION */
+let dict=null;
+function renderDictation(){
+  const pool=studyPool();
+  if(!dict){ dict=newDict(pool); }
+  view.innerHTML=`
+    <button class="btn ghost sm" onclick="backPractice();dict=null">← Voltar</button>
+    <h1>✍️ Ditado / Listening</h1>
+    <p class="muted small">Ouça e digite exatamente o que entendeu (em inglês).</p>
+    <div class="card center">
+      <button class="speakbtn lg" onclick="speak('${escJs(dict.card.en)}')">🔊</button>
+      <button class="btn ghost sm" style="margin-left:8px" onclick="speak('${escJs(dict.card.en)}',0.6)">🐢 Devagar</button>
+      <div style="margin-top:16px">
+        <input id="dictIn" placeholder="Digite aqui o que você ouviu..." onkeydown="if(event.key==='Enter')checkDict()" />
+      </div>
+      <div id="dictRes" style="margin-top:12px"></div>
+      <div class="grid g2" style="margin-top:12px">
+        <button class="btn ghost" onclick="document.getElementById('dictRes').innerHTML='<div class=\\'pt\\'>'+esc(dict.card.en)+'</div>';speak('${escJs(dict.card.en)}')">👀 Mostrar</button>
+        <button class="btn" onclick="checkDict()">Conferir</button>
+      </div>
+      <button class="btn ghost block" style="margin-top:10px" onclick="dict=null;render()">Próxima →</button>
+    </div>`;
+  setTimeout(()=>{ const i=document.getElementById("dictIn"); if(i)i.focus(); speak(dict.card.en); },150);
+}
+function newDict(pool){ return {card: pool[Math.floor(Math.random()*pool.length)]}; }
+window.checkDict=()=>{
+  const val=(document.getElementById("dictIn").value||"").trim();
+  const norm=s=>s.toLowerCase().replace(/[^a-z0-9\s]/g,"").replace(/\s+/g," ").trim();
+  const ok = norm(val)===norm(dict.card.en);
+  const res=document.getElementById("dictRes");
+  if(ok){ res.innerHTML=`<div style="color:var(--good);font-weight:800">✅ Perfeito!</div>`;
+    if(S.srs[dict.card.id]) review(dict.card.id,5);
+    refreshTopbar();
+  } else {
+    res.innerHTML=`<div style="color:var(--bad);font-weight:800">❌ Quase!</div>
+      <div class="small muted">Correto:</div><div class="pt">${esc(dict.card.en)}</div>`;
+    if(S.srs[dict.card.id]) review(dict.card.id,3);
+  }
+};
+
+/* ---- STATS ---- */
+function renderStats(){
+  const total=ALL.length;
+  const inStudy=Object.keys(S.srs).length;
+  const learned=Object.values(S.srs).filter(r=>r.reps>=1).length;
+  const mature=Object.values(S.srs).filter(r=>r.interval>=21).length;
+  const acc=S.totalReviews?Math.round(S.totalCorrect/S.totalReviews*100):0;
+  // últimos 14 dias
+  const days=[];
+  for(let i=13;i>=0;i--){ const d=new Date(Date.now()-i*DAY); const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    days.push({k, label:String(d.getDate()), n:(S.history[k]||{}).reviews||0}); }
+  const max=Math.max(1,...days.map(d=>d.n));
+  view.innerHTML=`
+    <h1>📊 Seu progresso</h1>
+    <div class="grid g3" style="margin:12px 0">
+      <div class="stat"><div class="num">${checkStreakValidity()}</div><div class="lbl">🔥 Sequência</div></div>
+      <div class="stat"><div class="num">${S.bestStreak}</div><div class="lbl">Recorde</div></div>
+      <div class="stat"><div class="num">${S.totalReviews}</div><div class="lbl">Revisões</div></div>
+      <div class="stat"><div class="num">${learned}</div><div class="lbl">Aprendidas</div></div>
+      <div class="stat"><div class="num">${mature}</div><div class="lbl">Dominadas</div></div>
+      <div class="stat"><div class="num">${acc}%</div><div class="lbl">Acerto</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <h2>Cobertura do conteúdo</h2>
+      <div class="small muted" style="margin-bottom:6px">${inStudy} de ${total} itens no estudo · ${learned} já aprendidas</div>
+      <div class="bar"><i style="width:${Math.round(learned/total*100)}%"></i></div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <h2>Atividade (14 dias)</h2>
+      <div style="display:flex;align-items:flex-end;gap:5px;height:120px;margin-top:8px">
+        ${days.map(d=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end">
+          <div style="width:100%;background:linear-gradient(180deg,var(--acc),var(--acc2));border-radius:5px;height:${Math.round(d.n/max*90)}%;min-height:${d.n?6:2}px;opacity:${d.n?1:.25}"></div>
+          <span class="tiny muted">${d.label}</span></div>`).join("")}
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>⚙️ Configurações</h2>
+      <label class="fld">Novas frases por dia: <b>${S.newPerDay}</b>
+        <input type="range" min="5" max="40" step="1" value="${S.newPerDay}" oninput="S.newPerDay=+this.value;save();this.previousElementSibling;render()"/>
+      </label>
+      <div class="wrapflex" style="margin-top:8px">
+        <button class="btn ghost sm" onclick="exportData()">⬇️ Exportar progresso</button>
+        <button class="btn ghost sm" onclick="document.getElementById('importFile').click()">⬆️ Importar</button>
+        <input type="file" id="importFile" class="hidden" accept=".json" onchange="importData(this)">
+        <button class="btn ghost sm" style="color:var(--bad)" onclick="resetAll()">🗑️ Zerar tudo</button>
+      </div>
+    </div>`;
+}
+window.exportData=()=>{
+  const blob=new Blob([JSON.stringify(S)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="fluencylab-progresso.json"; a.click(); toast("Progresso exportado ✓");
+};
+window.importData=(inp)=>{
+  const f=inp.files[0]; if(!f) return;
+  const r=new FileReader(); r.onload=()=>{ try{ S=Object.assign({},defaultState,JSON.parse(r.result)); save(); applyTheme(); render(); toast("Progresso importado ✓"); }catch(e){ toast("Arquivo inválido"); } };
+  r.readAsText(f);
+};
+window.resetAll=()=>{ if(confirm("Apagar TODO o progresso? Isso não pode ser desfeito.")){ localStorage.removeItem(LS); S=load(); applyTheme(); render(); toast("Tudo zerado"); } };
+
+/* ---------- 7. UTIL ---------- */
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* ---------- 8. INIT ---------- */
+applyTheme();
+render();
+
+/* Service worker (offline) */
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+
+/* Dica de instalação / backup (uma vez por sessão) */
+let deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); deferredPrompt=e; showInstallHint(); });
+function showInstallHint(){
+  if(sessionStorage.getItem("installHidden")) return;
+  const bar=document.createElement("div");
+  bar.id="installBar";
+  bar.style.cssText="position:fixed;left:12px;right:12px;bottom:80px;z-index:80;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;font-size:13px";
+  bar.innerHTML='<span style="font-size:22px">📲</span><div style="flex:1">Instale o FluencyLab na tela inicial para usar como app e manter seu histórico salvo.</div>'+
+    '<button class="btn sm" id="installYes">Instalar</button>'+
+    '<button class="iconbtn" id="installNo" style="width:32px;height:32px;font-size:14px">✕</button>';
+  document.body.appendChild(bar);
+  document.getElementById("installYes").onclick=async()=>{ if(deferredPrompt){ deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt=null; } bar.remove(); };
+  document.getElementById("installNo").onclick=()=>{ bar.remove(); sessionStorage.setItem("installHidden","1"); };
+}
+// iOS não dispara beforeinstallprompt: mostra instrução manual
+(function(){
+  const isiOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const standalone=window.navigator.standalone || window.matchMedia("(display-mode: standalone)").matches;
+  if(isiOS && !standalone && !sessionStorage.getItem("installHidden")){
+    setTimeout(()=>{
+      const bar=document.createElement("div");
+      bar.style.cssText="position:fixed;left:12px;right:12px;bottom:80px;z-index:80;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);font-size:13px;display:flex;gap:10px;align-items:center";
+      bar.innerHTML='<span style="font-size:22px">📲</span><div style="flex:1">Para instalar: toque em <b>Compartilhar</b> ⬆️ e depois <b>“Adicionar à Tela de Início”</b>.</div><button class="iconbtn" style="width:32px;height:32px;font-size:14px">✕</button>';
+      bar.querySelector("button").onclick=()=>{ bar.remove(); sessionStorage.setItem("installHidden","1"); };
+      document.body.appendChild(bar);
+    },2500);
+  }
+})();
+
+/* Lembrete de backup a cada 30 revisões desde o último export */
+function maybeBackupReminder(){
+  if(S.totalReviews>0 && S.totalReviews % 50 === 0){
+    toast("💾 Dica: faça backup do seu progresso em Progresso → Exportar");
+  }
+}
+</script>
+</body>
+</html>
